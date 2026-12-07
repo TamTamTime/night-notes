@@ -1,0 +1,2076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Night Notes — Personal Sleep & Wellbeing Journal</title>
+
+  <!-- Google Fonts: Cormorant Garamond (Serif) & Plus Jakarta Sans (Sans-Serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            bg: 'var(--bg-primary)',
+            surface: 'var(--bg-surface)',
+            surfaceAlt: 'var(--bg-surface-alt)',
+            ink: 'var(--text-primary)',
+            inkMuted: 'var(--text-muted)',
+            accent: 'var(--accent)',
+            accentSoft: 'var(--accent-soft)',
+            accentContrast: 'var(--accent-contrast)',
+            confirmBg: 'var(--confirm-bg)',
+            confirmText: 'var(--confirm-text)',
+            borderSubtle: 'var(--border-subtle)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Theme CSS Custom Properties - Default: Forest Quiet */
+    :root {
+      --bg-primary: #F7F5F0;
+      --bg-surface: #FFFFFF;
+      --bg-surface-alt: #EFECE4;
+      --text-primary: #242926;
+      --text-muted: #5C6660;
+      --accent: #4A6B5D;
+      --accent-soft: rgba(74, 107, 93, 0.12);
+      --accent-contrast: #FFFFFF;
+      --confirm-bg: #B86B4B;
+      --confirm-text: #FFFFFF;
+      --border-subtle: #E2DDD2;
+      --shadow-soft: 0 4px 20px -2px rgba(36, 41, 38, 0.05);
+      --banner-overlay: linear-gradient(120deg, rgba(247, 245, 240, 0.92) 0%, rgba(247, 245, 240, 0.78) 55%, rgba(247, 245, 240, 0.52) 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: background-color 0.35s ease, color 0.35s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      letter-spacing: -0.01em;
+    }
+
+    .card-journal {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-soft);
+      transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.2s ease;
+    }
+
+    .card-soft {
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border-subtle);
+      transition: background-color 0.35s ease, border-color 0.35s ease;
+    }
+
+    /* Smooth View Fade */
+    .view-section {
+      animation: fadeInView 0.28s ease-out forwards;
+    }
+
+    @keyframes fadeInView {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Custom Save Button Transition */
+    .btn-save {
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+      transition: background-color 0.35s ease, color 0.35s ease, transform 0.15s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-save:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-save:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-save.is-saved {
+      background-color: var(--confirm-bg) !important;
+      color: var(--confirm-text) !important;
+    }
+
+    /* Custom Inputs */
+    input[type="time"],
+    input[type="date"],
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.35s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* Custom color scheme hint for native pickers in dark mode */
+    html[data-dark="true"] input[type="time"],
+    html[data-dark="true"] input[type="date"] {
+      color-scheme: dark;
+    }
+
+    html[data-dark="false"] input[type="time"],
+    html[data-dark="false"] input[type="date"] {
+      color-scheme: light;
+    }
+
+    /* Scale Pill Selection */
+    .rating-pill {
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+    }
+
+    .rating-pill:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .rating-pill.selected {
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+      box-shadow: 0 3px 10px -2px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Scrollbar refinement */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-subtle);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-accent selection:text-accentContrast">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-md border-b border-borderSubtle" style="background-color: color-mix(in srgb, var(--bg-primary) 88%, transparent);">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <button type="button" onclick="navigateTo('dashboard')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-2xl flex items-center justify-center bg-accentSoft text-accent border border-borderSubtle transition-transform group-hover:scale-105">
+          <!-- Bespoke Crescent Moon & Journal Quill SVG -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            <path d="M19 3v4"/>
+            <path d="M21 5h-4"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-editorial text-2xl font-bold tracking-tight text-ink block leading-none">Night Notes</span>
+          <span class="text-[11px] text-inkMuted tracking-wide">Rest &amp; Wellbeing Journal</span>
+        </div>
+      </button>
+
+      <!-- Navigation Links -->
+      <nav aria-label="Main navigation" class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto max-w-full py-1">
+        <button type="button" data-nav="dashboard" onclick="navigateTo('dashboard')" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+          Dashboard
+        </button>
+        <button type="button" data-nav="log" onclick="navigateTo('log')" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+          Daily Log
+        </button>
+        <button type="button" data-nav="weekly" onclick="navigateTo('weekly')" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+          Weekly Review
+        </button>
+        <button type="button" data-nav="goals" onclick="navigateTo('goals')" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+          Reflection &amp; Goals
+        </button>
+        <button type="button" data-nav="settings" onclick="navigateTo('settings')" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+          Settings
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ========================================================= -->
+    <!-- 1. MAIN DASHBOARD VIEW                                    -->
+    <!-- ========================================================= -->
+    <section id="view-dashboard" class="view-section space-y-6">
+      <!-- Atmospheric Welcome Banner -->
+      <div class="relative overflow-hidden rounded-3xl border border-borderSubtle shadow-sm">
+        <!-- Freely licensed serene misty forest & calm lake photograph (Unsplash) -->
+        <img
+          src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1400&q=80"
+          alt="Calm misty lake surrounded by quiet evergreens at twilight"
+          onerror="this.style.display='none'"
+          class="absolute inset-0 w-full h-full object-cover object-center opacity-45 pointer-events-none"
+        />
+        <div class="absolute inset-0 pointer-events-none" style="background: var(--banner-overlay);"></div>
+
+        <div class="relative z-10 p-6 sm:p-9 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div class="space-y-2 max-w-xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-surface/80 backdrop-blur-sm border border-borderSubtle text-inkMuted">
+              <span class="w-2 h-2 rounded-full bg-accent"></span>
+              <span id="dash-date-display">Loading date...</span>
+            </div>
+            <h1 id="dash-greeting" class="text-3xl sm:text-4xl font-bold text-ink leading-tight">
+              Welcome back
+            </h1>
+            <p class="text-sm sm:text-base text-inkMuted leading-relaxed">
+              Take a quiet breath. Night Notes is your gentle space to notice how your evenings shape your rest, without judgment or pressure.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button type="button" onclick="openTodayLog()" class="btn-save px-5 py-3 rounded-2xl text-sm font-semibold shadow-sm flex items-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Log Tonight's Sleep</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Current Week Overview Header -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-2xl font-bold text-ink">This Week's Rhythm</h2>
+          <p id="dash-week-range" class="text-xs sm:text-sm text-inkMuted">Current week summary</p>
+        </div>
+        <button type="button" onclick="navigateTo('weekly')" class="text-xs sm:text-sm font-medium text-accent hover:underline flex items-center gap-1">
+          <span>View full weekly chart</span>
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+      </div>
+
+      <!-- Three Main Statistics Cards (or Gentle Empty State) -->
+      <div id="dash-stats-container">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Quick Navigation Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <button type="button" onclick="openTodayLog()" class="card-journal p-5 rounded-2xl text-left hover:border-accent group">
+          <div class="w-10 h-10 rounded-xl bg-accentSoft text-accent flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-ink">Daily Sleep Log</h3>
+          <p class="text-xs text-inkMuted mt-1">Record bedtime, wake-up, mood, stress, and evening notes.</p>
+        </button>
+
+        <button type="button" onclick="navigateTo('weekly')" class="card-journal p-5 rounded-2xl text-left hover:border-accent group">
+          <div class="w-10 h-10 rounded-xl bg-accentSoft text-accent flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-ink">Weekly Review</h3>
+          <p class="text-xs text-inkMuted mt-1">Explore your 7-day sleep chart and weekly reflections.</p>
+        </button>
+
+        <button type="button" onclick="navigateTo('goals')" class="card-journal p-5 rounded-2xl text-left hover:border-accent group">
+          <div class="w-10 h-10 rounded-xl bg-accentSoft text-accent flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-ink">Reflection &amp; Goals</h3>
+          <p class="text-xs text-inkMuted mt-1">Set a kind, pressure-free intention for the coming week.</p>
+        </button>
+
+        <button type="button" onclick="navigateTo('settings')" class="card-journal p-5 rounded-2xl text-left hover:border-accent group">
+          <div class="w-10 h-10 rounded-xl bg-accentSoft text-accent flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-ink">Settings &amp; Themes</h3>
+          <p class="text-xs text-inkMuted mt-1">Choose your calm palette, time zone, optional name, or backup.</p>
+        </button>
+      </div>
+
+      <!-- Recent Entries Preview (Shown when entries exist) -->
+      <div id="dash-recent-wrapper" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-bold text-ink">Recent Journal Entries</h2>
+          <span class="text-xs text-inkMuted">Click any entry to view or edit</span>
+        </div>
+        <div id="dash-recent-list" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Gentle Reminder Card (Positioned near the very bottom, understated & soft) -->
+      <div class="pt-4">
+        <aside aria-label="Gentle Reminder" class="card-soft rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start sm:items-center gap-3">
+            <span class="text-accent mt-0.5 sm:mt-0" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </span>
+            <div>
+              <span class="text-[11px] uppercase tracking-wider font-semibold text-inkMuted block">Gentle Reminder</span>
+              <p id="dash-gentle-reminder-text" class="text-sm text-ink leading-relaxed mt-0.5">
+                Whenever you're ready, you can set a gentle intention for your rest this week in Reflection &amp; Goals.
+              </p>
+            </div>
+          </div>
+          <button type="button" onclick="navigateTo('goals')" class="text-xs font-medium text-accent hover:underline whitespace-nowrap self-end sm:self-center">
+            Edit intention
+          </button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 2. DAILY SLEEP LOG VIEW                                   -->
+    <!-- ========================================================= -->
+    <section id="view-log" class="view-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 class="text-3xl sm:text-4xl font-bold text-ink">Daily Sleep Log</h1>
+          <p class="text-sm text-inkMuted mt-1">Record how you rested and how you felt today. Saving updates any existing entry for this date.</p>
+        </div>
+
+        <!-- Date Selector -->
+        <div class="card-journal px-4 py-2.5 rounded-2xl flex items-center gap-3">
+          <label for="log-date-input" class="text-xs font-semibold text-inkMuted uppercase tracking-wider">Entry Date</label>
+          <input type="date" id="log-date-input" class="px-3 py-1.5 rounded-xl text-sm font-medium" />
+          <button type="button" onclick="setLogDateToToday()" class="text-xs font-semibold text-accent hover:underline">Today</button>
+        </div>
+      </div>
+
+      <!-- Existing Entry Status Pill -->
+      <div id="log-status-banner" class="hidden px-4 py-2.5 rounded-2xl bg-accentSoft border border-borderSubtle text-xs sm:text-sm text-ink flex items-center justify-between">
+        <span id="log-status-text">Editing saved entry for this date.</span>
+        <span class="text-xs text-inkMuted">Changes overwrite this date cleanly</span>
+      </div>
+
+      <form id="daily-log-form" class="space-y-6" novalidate>
+        <!-- Sleep Schedule Card -->
+        <div class="card-journal p-6 sm:p-7 rounded-3xl space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-borderSubtle pb-4">
+            <div>
+              <h2 class="text-2xl font-bold text-ink">Sleep Schedule</h2>
+              <p class="text-xs text-inkMuted">Times are stored in your local journal without timezone shifting.</p>
+            </div>
+            <!-- Live Sleep Duration Badge -->
+            <div class="px-4 py-2 rounded-2xl bg-accentSoft border border-borderSubtle flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <div>
+                <span class="text-[11px] uppercase tracking-wider text-inkMuted block leading-none">Estimated Rest</span>
+                <span id="live-duration-display" class="text-base font-bold text-ink">8h 0m</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div class="space-y-1.5">
+              <label for="log-phone-time" class="block text-sm font-medium text-ink">
+                Phone put away <span class="text-xs text-inkMuted font-normal">(optional)</span>
+              </label>
+              <input type="time" id="log-phone-time" class="w-full px-4 py-3 rounded-2xl text-base" />
+              <p class="text-[11px] text-inkMuted">When you stepped away from screens</p>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="log-bed-time" class="block text-sm font-medium text-ink">
+                Bedtime <span class="text-accent">*</span>
+              </label>
+              <input type="time" id="log-bed-time" value="23:00" required class="w-full px-4 py-3 rounded-2xl text-base" />
+              <p class="text-[11px] text-inkMuted">When you settled in to sleep</p>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="log-wake-time" class="block text-sm font-medium text-ink">
+                Wake-up time <span class="text-accent">*</span>
+              </label>
+              <input type="time" id="log-wake-time" value="07:00" required class="w-full px-4 py-3 rounded-2xl text-base" />
+              <p class="text-[11px] text-inkMuted">When you woke up in the morning</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Wellbeing Scales Card -->
+        <div class="card-journal p-6 sm:p-7 rounded-3xl space-y-6">
+          <div class="border-b border-borderSubtle pb-4">
+            <h2 class="text-2xl font-bold text-ink">Daily Wellbeing</h2>
+            <p class="text-xs text-inkMuted">Select the description that best reflects how you felt today.</p>
+          </div>
+
+          <!-- Mood Rating (1-5) -->
+          <div class="space-y-2.5" role="group" aria-labelledby="mood-label">
+            <div class="flex items-center justify-between">
+              <label id="mood-label" class="text-sm font-semibold text-ink">Mood</label>
+              <span id="mood-selected-text" class="text-xs font-medium text-accent">3 — Okay</span>
+            </div>
+            <div id="mood-scale-container" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+          </div>
+
+          <!-- Stress Rating (1-5) -->
+          <div class="space-y-2.5" role="group" aria-labelledby="stress-label">
+            <div class="flex items-center justify-between">
+              <label id="stress-label" class="text-sm font-semibold text-ink">Stress Level</label>
+              <span id="stress-selected-text" class="text-xs font-medium text-accent">2 — Slightly stressed</span>
+            </div>
+            <div id="stress-scale-container" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+          </div>
+
+          <!-- Energy Rating (1-5) -->
+          <div class="space-y-2.5" role="group" aria-labelledby="energy-label">
+            <div class="flex items-center justify-between">
+              <label id="energy-label" class="text-sm font-semibold text-ink">Energy Level</label>
+              <span id="energy-selected-text" class="text-xs font-medium text-accent">3 — Moderate</span>
+            </div>
+            <div id="energy-scale-container" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Daily Notes Card -->
+        <div class="card-journal p-6 sm:p-7 rounded-3xl space-y-3">
+          <label for="log-notes" class="block text-2xl font-editorial font-bold text-ink">Daily Notes &amp; Observations</label>
+          <p class="text-xs text-inkMuted">Write freely about your evening routine, dreams, caffeine, room temperature, or anything you noticed.</p>
+          <textarea id="log-notes" rows="4" placeholder="Tonight felt quieter after reading for twenty minutes before turning out the light..." class="w-full p-4 rounded-2xl text-sm leading-relaxed resize-y"></textarea>
+        </div>
+
+        <!-- Validation Message & Save Action Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
+          <p id="log-error-msg" class="text-sm text-red-600 font-medium hidden" role="alert"></p>
+          <div class="flex items-center gap-3 sm:ml-auto">
+            <span id="log-save-feedback" class="text-sm font-semibold text-accent opacity-0 transition-opacity duration-300" aria-live="polite">
+              Saved successfully!
+            </span>
+            <button type="submit" id="btn-save-log" class="btn-save px-7 py-3.5 rounded-2xl text-sm font-semibold shadow-sm flex items-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span id="btn-save-log-text">Save Entry</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 3. WEEKLY REVIEW & STATISTICS VIEW                        -->
+    <!-- ========================================================= -->
+    <section id="view-weekly" class="view-section hidden space-y-6">
+      <!-- Header & Week Navigator -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-3xl sm:text-4xl font-bold text-ink">Weekly Review</h1>
+          <p class="text-sm text-inkMuted mt-1">Observe your sleep patterns across the week without pressure.</p>
+        </div>
+
+        <div class="card-journal px-3 py-2 rounded-2xl flex items-center justify-between sm:justify-start gap-3">
+          <button type="button" onclick="shiftReviewWeek(-1)" class="p-2 rounded-xl hover:bg-accentSoft text-ink transition-colors" aria-label="Previous week">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div class="text-center min-w-[175px]">
+            <span id="weekly-range-label" class="text-sm font-semibold text-ink block">Dec 1 – Dec 7, 2026</span>
+            <span id="weekly-relative-label" class="text-[11px] text-accent font-medium">Current Week</span>
+          </div>
+          <button type="button" onclick="shiftReviewWeek(1)" class="p-2 rounded-xl hover:bg-accentSoft text-ink transition-colors" aria-label="Next week">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Seven-Day Sleep Duration Chart Card -->
+      <div class="card-journal p-6 sm:p-7 rounded-3xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-2xl font-bold text-ink">Seven-Day Sleep Duration</h2>
+            <p class="text-xs text-inkMuted">Hours slept per night (Monday – Sunday). Unlogged days are left open and excluded from averages.</p>
+          </div>
+          <div class="flex items-center gap-4 text-xs text-inkMuted">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-accent inline-block"></span> Logged sleep</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border border-dashed border-inkMuted inline-block"></span> Not logged</span>
+          </div>
+        </div>
+
+        <!-- Responsive SVG Bar Chart Container -->
+        <div id="weekly-chart-container" class="w-full pt-2">
+          <!-- Rendered cleanly by JS -->
+        </div>
+      </div>
+
+      <!-- Weekly Statistics Summary Grid (5 Metrics) -->
+      <div id="weekly-stats-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Weekly Reflection Prompts -->
+      <div class="card-journal p-6 sm:p-7 rounded-3xl space-y-5">
+        <div class="border-b border-borderSubtle pb-4">
+          <h2 class="text-2xl font-bold text-ink">Weekly Reflection</h2>
+          <p class="text-xs text-inkMuted mt-0.5">Take a few unhurried moments to look back on this week's patterns.</p>
+        </div>
+
+        <form id="weekly-reflection-form" class="space-y-5">
+          <div class="space-y-1.5">
+            <label for="ref-q1" class="block text-sm font-semibold text-ink">What did I notice about my sleeping habits this week?</label>
+            <textarea id="ref-q1" rows="2" placeholder="Notice any gentle patterns in bedtime or energy..." class="w-full p-3.5 rounded-2xl text-sm resize-y"></textarea>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="ref-q2" class="block text-sm font-semibold text-ink">What helped me sleep better?</label>
+            <textarea id="ref-q2" rows="2" placeholder="Warm tea, reading, putting my phone away earlier..." class="w-full p-3.5 rounded-2xl text-sm resize-y"></textarea>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="ref-q3" class="block text-sm font-semibold text-ink">What made it harder to rest?</label>
+            <textarea id="ref-q3" rows="2" placeholder="Late screens, busy thoughts, irregular wake-up times..." class="w-full p-3.5 rounded-2xl text-sm resize-y"></textarea>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="ref-q4" class="block text-sm font-semibold text-ink">How did my daily routine affect my mood and energy?</label>
+            <textarea id="ref-q4" rows="2" placeholder="Reflections on daylight, movement, stress, or rest..." class="w-full p-3.5 rounded-2xl text-sm resize-y"></textarea>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="ref-q5" class="block text-sm font-semibold text-ink">What would I like to change next week?</label>
+            <textarea id="ref-q5" rows="2" placeholder="One small, kind adjustment to try next week..." class="w-full p-3.5 rounded-2xl text-sm resize-y"></textarea>
+          </div>
+
+          <div class="flex items-center justify-end gap-3 pt-2">
+            <span id="ref-save-feedback" class="text-sm font-semibold text-accent opacity-0 transition-opacity duration-300" aria-live="polite">
+              Reflection saved!
+            </span>
+            <button type="submit" id="btn-save-reflection" class="btn-save px-6 py-3 rounded-2xl text-sm font-semibold shadow-sm flex items-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span id="btn-save-reflection-text">Save Weekly Reflection</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 4. REFLECTION & GOALS VIEW                                -->
+    <!-- ========================================================= -->
+    <section id="view-goals" class="view-section hidden space-y-6">
+      <div>
+        <h1 class="text-3xl sm:text-4xl font-bold text-ink">Reflection &amp; Goals</h1>
+        <p class="text-sm text-inkMuted mt-1">Choose a gentle, supportive intention for your upcoming nights. It will appear quietly at the bottom of your dashboard.</p>
+      </div>
+
+      <!-- Active Weekly Goal Card -->
+      <div class="card-journal p-6 sm:p-8 rounded-3xl space-y-5">
+        <div class="space-y-1">
+          <h2 class="text-2xl font-bold text-ink">My Personal Intention for This Week</h2>
+          <p class="text-xs text-inkMuted">Phrase it kindly—like a note from a good friend rather than a strict rule.</p>
+        </div>
+
+        <!-- Quick Inspiration Chips -->
+        <div class="space-y-2">
+          <span class="text-xs font-semibold text-inkMuted uppercase tracking-wider block">Gentle Ideas (Click to use)</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="applyGoalSuggestion('Put my phone away earlier before bed.')" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-surfaceAlt hover:bg-accentSoft text-ink border border-borderSubtle transition-colors">
+              + Put my phone away earlier
+            </button>
+            <button type="button" onclick="applyGoalSuggestion('Try to maintain a more consistent bedtime.')" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-surfaceAlt hover:bg-accentSoft text-ink border border-borderSubtle transition-colors">
+              + Try to maintain a more consistent bedtime
+            </button>
+            <button type="button" onclick="applyGoalSuggestion('Develop a relaxing evening routine with dim lights and quiet time.')" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-surfaceAlt hover:bg-accentSoft text-ink border border-borderSubtle transition-colors">
+              + Develop a relaxing evening routine
+            </button>
+            <button type="button" onclick="applyGoalSuggestion('Give myself more time to rest without guilt.')" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-surfaceAlt hover:bg-accentSoft text-ink border border-borderSubtle transition-colors">
+              + Give myself more time to rest
+            </button>
+          </div>
+        </div>
+
+        <form id="goal-form" class="space-y-4">
+          <div>
+            <label for="goal-input" class="sr-only">Your weekly sleep intention</label>
+            <textarea id="goal-input" rows="3" placeholder="e.g., Wind down by 10:30 PM with a book and keep my phone charging across the room..." class="w-full p-4 rounded-2xl text-base leading-relaxed resize-y"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onclick="clearCurrentGoal()" class="text-xs font-medium text-inkMuted hover:text-ink underline">
+              Clear current intention
+            </button>
+
+            <div class="flex items-center gap-3">
+              <span id="goal-save-feedback" class="text-sm font-semibold text-accent opacity-0 transition-opacity duration-300" aria-live="polite">
+                Intention updated!
+              </span>
+              <button type="submit" id="btn-save-goal" class="btn-save px-6 py-3 rounded-2xl text-sm font-semibold shadow-sm flex items-center gap-2">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                <span id="btn-save-goal-text">Save Intention</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Past Intentions & Personal Notes Archive -->
+      <div class="card-journal p-6 sm:p-7 rounded-3xl space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-bold text-ink">Saved Intentions &amp; Reflections Archive</h2>
+            <p class="text-xs text-inkMuted">Previous weekly goals you've recorded along your journey.</p>
+          </div>
+        </div>
+        <div id="goal-history-list" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 5. SETTINGS & PERSONALISATION VIEW                        -->
+    <!-- ========================================================= -->
+    <section id="view-settings" class="view-section hidden space-y-6">
+      <div>
+        <h1 class="text-3xl sm:text-4xl font-bold text-ink">Settings &amp; Personalisation</h1>
+        <p class="text-sm text-inkMuted mt-1">Tailor Night Notes to your preferred colours, time zone, and comfort.</p>
+      </div>
+
+      <!-- Optional Profile & Time Zone -->
+      <div class="card-journal p-6 sm:p-7 rounded-3xl space-y-5">
+        <div class="border-b border-borderSubtle pb-4">
+          <h2 class="text-2xl font-bold text-ink">Optional Profile &amp; Time Zone</h2>
+          <p class="text-xs text-inkMuted">Everything here is completely optional. Updating your profile never alters your sleep records.</p>
+        </div>
+
+        <form id="profile-form" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="space-y-1.5">
+              <label for="set-name" class="block text-sm font-medium text-ink">Preferred Name <span class="text-xs text-inkMuted">(optional)</span></label>
+              <input type="text" id="set-name" placeholder="Leave blank for neutral greeting" class="w-full px-4 py-2.5 rounded-2xl text-sm" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="set-age" class="block text-sm font-medium text-ink">Age <span class="text-xs text-inkMuted">(optional)</span></label>
+              <input type="number" id="set-age" min="1" max="120" placeholder="Optional" class="w-full px-4 py-2.5 rounded-2xl text-sm" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="set-timezone" class="block text-sm font-medium text-ink">Time Zone</label>
+              <select id="set-timezone" class="w-full px-3.5 py-2.5 rounded-2xl text-sm">
+                <!-- Populated dynamically with IANA zones -->
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-borderSubtle">
+            <!-- Sound Preference Toggle -->
+            <label class="flex items-center gap-3 cursor-pointer select-none">
+              <input type="checkbox" id="set-sound-enabled" class="w-4 h-4 rounded accent-accent" checked />
+              <span class="text-sm text-ink">Play gentle confirmation chime when saving entries</span>
+            </label>
+
+            <div class="flex items-center gap-3">
+              <span id="profile-save-feedback" class="text-sm font-semibold text-accent opacity-0 transition-opacity duration-300" aria-live="polite">
+                Preferences saved!
+              </span>
+              <button type="submit" id="btn-save-profile" class="btn-save px-6 py-2.5 rounded-2xl text-sm font-semibold shadow-sm">
+                Save Preferences
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Colour Themes Card -->
+      <div class="card-journal p-6 sm:p-7 rounded-3xl space-y-5">
+        <div class="border-b border-borderSubtle pb-4">
+          <h2 class="text-2xl font-bold text-ink">Colour Atmosphere</h2>
+          <p class="text-xs text-inkMuted">Choose a soothing palette for your journal. Changes save automatically.</p>
+        </div>
+
+        <!-- Preset Theme Grid -->
+        <div id="theme-swatches-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Custom Theme Builder -->
+        <div class="card-soft p-5 rounded-2xl space-y-4 mt-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-ink">Custom Theme Creator</h3>
+              <p class="text-xs text-inkMuted">Craft your own calm background and accent pairing.</p>
+            </div>
+            <button type="button" onclick="activateCustomTheme()" id="btn-apply-custom-theme" class="px-4 py-2 rounded-xl text-xs font-semibold bg-accent text-accentContrast shadow-sm hover:brightness-105 transition">
+              Apply Custom Theme
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="flex items-center gap-3 bg-surface p-3 rounded-xl border border-borderSubtle">
+              <input type="color" id="custom-accent-picker" value="#3B6E6C" class="w-9 h-9 rounded-lg border-0 cursor-pointer bg-transparent" />
+              <div>
+                <label for="custom-accent-picker" class="text-xs font-semibold text-ink block">Accent Colour</label>
+                <span id="custom-accent-hex" class="text-[11px] text-inkMuted font-mono">#3B6E6C</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 bg-surface p-3 rounded-xl border border-borderSubtle">
+              <input type="color" id="custom-bg-picker" value="#F5F4EF" class="w-9 h-9 rounded-lg border-0 cursor-pointer bg-transparent" />
+              <div>
+                <label for="custom-bg-picker" class="text-xs font-semibold text-ink block">Background Tone</label>
+                <span id="custom-bg-hex" class="text-[11px] text-inkMuted font-mono">#F5F4EF</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col justify-center bg-surface p-3 rounded-xl border border-borderSubtle">
+              <label for="custom-mode-select" class="text-xs font-semibold text-ink block mb-1">Text Contrast Mode</label>
+              <select id="custom-mode-select" class="text-xs py-1 px-2 rounded-lg">
+                <option value="light">Light Surface (Dark Text)</option>
+                <option value="dark">Dark Surface (Moonlight Text)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Privacy & Data Management Card -->
+      <div class="card-journal p-6 sm:p-7 rounded-3xl space-y-5">
+        <div class="border-b border-borderSubtle pb-4">
+          <h2 class="text-2xl font-bold text-ink">Privacy &amp; Personal Data</h2>
+          <p class="text-xs text-inkMuted">Your sanctuary belongs solely to you.</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-accentSoft border border-borderSubtle text-xs sm:text-sm text-ink leading-relaxed flex items-start gap-3">
+          <svg class="w-5 h-5 text-accent shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <div>
+            <strong>100% Local &amp; Private:</strong> All sleep entries, ratings, reflections, and settings are stored exclusively inside your web browser's local storage. Nothing is ever uploaded to an external server or shared with third parties.
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+          <button type="button" onclick="exportDataAsJSON()" class="px-5 py-2.5 rounded-2xl text-sm font-semibold bg-surfaceAlt hover:bg-accentSoft text-ink border border-borderSubtle transition flex items-center gap-2">
+            <svg class="w-4 h-4 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Export Personal Data (JSON)</span>
+          </button>
+
+          <!-- Two-Step Delete Confirmation -->
+          <div id="delete-data-controls">
+            <button type="button" id="btn-delete-step1" onclick="showDeleteConfirmation()" class="px-5 py-2.5 rounded-2xl text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition">
+              Delete All Saved Data
+            </button>
+
+            <div id="delete-step2-box" class="hidden flex flex-wrap items-center gap-2.5 bg-red-50 border border-red-200 px-4 py-2.5 rounded-2xl">
+              <span class="text-xs font-semibold text-red-800">Erase all entries &amp; settings permanently?</span>
+              <button type="button" onclick="executeDeleteAllData()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-red-600 text-white hover:bg-red-700 transition">
+                Yes, Delete Everything
+              </button>
+              <button type="button" onclick="cancelDeleteConfirmation()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 transition">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-inkMuted border-t border-borderSubtle/60 mt-8">
+    Night Notes &mdash; A quiet place to reflect on rest, rhythm, and wellbeing. Stored locally on your device.
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC                                         -->
+  <!-- ========================================================= -->
+  <script>
+    'use strict';
+
+    const STORAGE_KEY = 'night_notes_data_v1';
+
+    // Rating Scale Metadata
+    const RATING_SCALES = {
+      mood: [
+        { value: 1, label: 'Very low' },
+        { value: 2, label: 'Low' },
+        { value: 3, label: 'Okay' },
+        { value: 4, label: 'Good' },
+        { value: 5, label: 'Very good' }
+      ],
+      stress: [
+        { value: 1, label: 'Very calm' },
+        { value: 2, label: 'Slightly stressed' },
+        { value: 3, label: 'Moderately stressed' },
+        { value: 4, label: 'Very stressed' },
+        { value: 5, label: 'Extremely stressed' }
+      ],
+      energy: [
+        { value: 1, label: 'Very low' },
+        { value: 2, label: 'Low' },
+        { value: 3, label: 'Moderate' },
+        { value: 4, label: 'Good' },
+        { value: 5, label: 'Very high' }
+      ]
+    };
+
+    // Curated Calming Themes (Default: Forest Quiet - NOT purple!)
+    const THEMES = {
+      forest_quiet: {
+        id: 'forest_quiet',
+        name: 'Forest Quiet',
+        subtitle: 'Warm cream & sage green (Default)',
+        isDark: false,
+        vars: {
+          '--bg-primary': '#F7F5F0',
+          '--bg-surface': '#FFFFFF',
+          '--bg-surface-alt': '#EFECE4',
+          '--text-primary': '#242926',
+          '--text-muted': '#5C6660',
+          '--accent': '#4A6B5D',
+          '--accent-soft': 'rgba(74, 107, 93, 0.12)',
+          '--accent-contrast': '#FFFFFF',
+          '--confirm-bg': '#B86B4B',
+          '--confirm-text': '#FFFFFF',
+          '--border-subtle': '#E2DDD2',
+          '--shadow-soft': '0 4px 20px -2px rgba(36, 41, 38, 0.05)',
+          '--banner-overlay': 'linear-gradient(120deg, rgba(247, 245, 240, 0.93) 0%, rgba(247, 245, 240, 0.80) 55%, rgba(247, 245, 240, 0.54) 100%)'
+        }
+      },
+      ocean_calm: {
+        id: 'ocean_calm',
+        name: 'Ocean Calm',
+        subtitle: 'Soft mist & muted slate blue',
+        isDark: false,
+        vars: {
+          '--bg-primary': '#F2F6F8',
+          '--bg-surface': '#FFFFFF',
+          '--bg-surface-alt': '#E5EDF1',
+          '--text-primary': '#1E2A33',
+          '--text-muted': '#546673',
+          '--accent': '#3D6B82',
+          '--accent-soft': 'rgba(61, 107, 130, 0.12)',
+          '--accent-contrast': '#FFFFFF',
+          '--confirm-bg': '#C47656',
+          '--confirm-text': '#FFFFFF',
+          '--border-subtle': '#D5E1E8',
+          '--shadow-soft': '0 4px 20px -2px rgba(30, 42, 51, 0.05)',
+          '--banner-overlay': 'linear-gradient(120deg, rgba(242, 246, 248, 0.93) 0%, rgba(242, 246, 248, 0.80) 55%, rgba(242, 246, 248, 0.54) 100%)'
+        }
+      },
+      soft_sunset: {
+        id: 'soft_sunset',
+        name: 'Soft Sunset',
+        subtitle: 'Warm linen & gentle terracotta',
+        isDark: false,
+        vars: {
+          '--bg-primary': '#FAF4EE',
+          '--bg-surface': '#FFFFFF',
+          '--bg-surface-alt': '#F2E7DC',
+          '--text-primary': '#2E241F',
+          '--text-muted': '#6E5B52',
+          '--accent': '#B56347',
+          '--accent-soft': 'rgba(181, 99, 71, 0.12)',
+          '--accent-contrast': '#FFFFFF',
+          '--confirm-bg': '#487368',
+          '--confirm-text': '#FFFFFF',
+          '--border-subtle': '#E8D9CC',
+          '--shadow-soft': '0 4px 20px -2px rgba(46, 36, 31, 0.05)',
+          '--banner-overlay': 'linear-gradient(120deg, rgba(250, 244, 238, 0.93) 0%, rgba(250, 244, 238, 0.80) 55%, rgba(250, 244, 238, 0.54) 100%)'
+        }
+      },
+      rose_garden: {
+        id: 'rose_garden',
+        name: 'Rose Garden',
+        subtitle: 'Soft ivory & muted dusty rose',
+        isDark: false,
+        vars: {
+          '--bg-primary': '#FAF3F4',
+          '--bg-surface': '#FFFFFF',
+          '--bg-surface-alt': '#F2E4E7',
+          '--text-primary': '#2D2225',
+          '--text-muted': '#6E585E',
+          '--accent': '#9E5869',
+          '--accent-soft': 'rgba(158, 88, 105, 0.12)',
+          '--accent-contrast': '#FFFFFF',
+          '--confirm-bg': '#4F7765',
+          '--confirm-text': '#FFFFFF',
+          '--border-subtle': '#E7D5D9',
+          '--shadow-soft': '0 4px 20px -2px rgba(45, 34, 37, 0.05)',
+          '--banner-overlay': 'linear-gradient(120deg, rgba(250, 243, 244, 0.93) 0%, rgba(250, 243, 244, 0.80) 55%, rgba(250, 243, 244, 0.54) 100%)'
+        }
+      },
+      lavender_dusk: {
+        id: 'lavender_dusk',
+        name: 'Lavender Dusk',
+        subtitle: 'Soft pearl & dusty twilight lavender',
+        isDark: false,
+        vars: {
+          '--bg-primary': '#F6F4F9',
+          '--bg-surface': '#FFFFFF',
+          '--bg-surface-alt': '#ECE8F3',
+          '--text-primary': '#262230',
+          '--text-muted': '#615A70',
+          '--accent': '#6D5B8C',
+          '--accent-soft': 'rgba(109, 91, 140, 0.12)',
+          '--accent-contrast': '#FFFFFF',
+          '--confirm-bg': '#527A68',
+          '--confirm-text': '#FFFFFF',
+          '--border-subtle': '#DFDAE8',
+          '--shadow-soft': '0 4px 20px -2px rgba(38, 34, 48, 0.05)',
+          '--banner-overlay': 'linear-gradient(120deg, rgba(246, 244, 249, 0.93) 0%, rgba(246, 244, 249, 0.80) 55%, rgba(246, 244, 249, 0.54) 100%)'
+        }
+      },
+      midnight_blue: {
+        id: 'midnight_blue',
+        name: 'Midnight Blue',
+        subtitle: 'Deep navy night mode & moonlight cream',
+        isDark: true,
+        vars: {
+          '--bg-primary': '#0F172A',
+          '--bg-surface': '#17223B',
+          '--bg-surface-alt': '#1E2B4A',
+          '--text-primary': '#F1F5F9',
+          '--text-muted': '#94A3B8',
+          '--accent': '#7BA6C9',
+          '--accent-soft': 'rgba(123, 166, 201, 0.16)',
+          '--accent-contrast': '#0F172A',
+          '--confirm-bg': '#D98A6C',
+          '--confirm-text': '#0F172A',
+          '--border-subtle': '#273657',
+          '--shadow-soft': '0 6px 24px -2px rgba(0, 0, 0, 0.35)',
+          '--banner-overlay': 'linear-gradient(120deg, rgba(15, 23, 42, 0.93) 0%, rgba(15, 23, 42, 0.82) 55%, rgba(15, 23, 42, 0.58) 100%)'
+        }
+      }
+    };
+
+    // Curated IANA Time Zones
+    const TIME_ZONES = [
+      'UTC',
+      'America/New_York',
+      'America/Chicago',
+      'America/Denver',
+      'America/Los_Angeles',
+      'America/Toronto',
+      'America/Sao_Paulo',
+      'Europe/London',
+      'Europe/Madrid',
+      'Europe/Paris',
+      'Europe/Berlin',
+      'Europe/Rome',
+      'Europe/Athens',
+      'Asia/Dubai',
+      'Asia/Kolkata',
+      'Asia/Singapore',
+      'Asia/Tokyo',
+      'Asia/Seoul',
+      'Australia/Sydney',
+      'Pacific/Auckland'
+    ];
+
+    // Application State
+    let appState = getDefaultState();
+    let currentView = 'dashboard';
+    let reviewWeekOffset = 0; // 0 = current week, -1 = last week, etc.
+    let currentRatings = { mood: 3, stress: 2, energy: 3 };
+
+    function getDetectedTimeZone() {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        return tz || 'UTC';
+      } catch (e) {
+        return 'UTC';
+      }
+    }
+
+    function getDefaultState() {
+      return {
+        profile: {
+          name: '',
+          age: '',
+          timeZone: getDetectedTimeZone(),
+          soundEnabled: true
+        },
+        theme: {
+          activeId: 'forest_quiet',
+          custom: {
+            accent: '#3B6E6C',
+            bg: '#F5F4EF',
+            mode: 'light'
+          }
+        },
+        entries: {}, // Keyed by 'YYYY-MM-DD'
+        weeklyReflections: {}, // Keyed by weekStart 'YYYY-MM-DD'
+        goal: {
+          current: '',
+          updatedAt: null,
+          history: []
+        }
+      };
+    }
+
+    // =========================================================
+    // STORAGE & PERSISTENCE
+    // =========================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        appState = {
+          profile: { ...def.profile, ...(parsed.profile || {}) },
+          theme: {
+            activeId: (parsed.theme && parsed.theme.activeId) || 'forest_quiet',
+            custom: { ...def.theme.custom, ...((parsed.theme && parsed.theme.custom) || {}) }
+          },
+          entries: parsed.entries || {},
+          weeklyReflections: parsed.weeklyReflections || {},
+          goal: { ...def.goal, ...(parsed.goal || {}) }
+        };
+      } catch (err) {
+        console.error('Error loading Night Notes state:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Error saving Night Notes state:', err);
+      }
+    }
+
+    // =========================================================
+    // TIME-ZONE ACCURATE DATE & DURATION HELPERS
+    // =========================================================
+    function getValidTimeZone() {
+      const tz = appState.profile.timeZone;
+      try {
+        Intl.DateTimeFormat(undefined, { timeZone: tz });
+        return tz;
+      } catch (e) {
+        return 'UTC';
+      }
+    }
+
+    /**
+     * Returns today's date string 'YYYY-MM-DD' in the user's selected time zone.
+     */
+    function getTodayDateStringInTZ(dateObj = new Date()) {
+      const tz = getValidTimeZone();
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: tz,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(dateObj);
+
+      const y = parts.find(p => p.type === 'year').value;
+      const m = parts.find(p => p.type === 'month').value;
+      const d = parts.find(p => p.type === 'day').value;
+      return `${y}-${m}-${d}`;
+    }
+
+    /**
+     * Returns the current hour (0-23) in the user's selected time zone.
+     */
+    function getCurrentHourInTZ() {
+      const tz = getValidTimeZone();
+      const hourStr = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        hour: 'numeric',
+        hour12: false
+      }).format(new Date());
+      return parseInt(hourStr, 10) % 24;
+    }
+
+    /**
+     * Formats a 'YYYY-MM-DD' calendar date cleanly without timezone shift bugs.
+     */
+    function formatCalendarDate(ymd, options = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) {
+      if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return ymd || '';
+      const [y, m, d] = ymd.split('-').map(Number);
+      // Use UTC noon so formatting in UTC never rolls over day boundaries
+      const utcNoon = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      return new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(utcNoon);
+    }
+
+    /**
+     * Adds N days to a 'YYYY-MM-DD' string safely in pure calendar arithmetic.
+     */
+    function addDaysToYMD(ymd, deltaDays) {
+      const [y, m, d] = ymd.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + deltaDays, 12, 0, 0));
+      const yy = dt.getUTCFullYear();
+      const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+      const dd = String(dt.getUTCDate()).padStart(2, '0');
+      return `${yy}-${mm}-${dd}`;
+    }
+
+    /**
+     * Returns array of 7 'YYYY-MM-DD' strings (Monday to Sunday) for the week containing `baseYMD` + `weekOffset`.
+     */
+    function getWeekDatesMonToSun(baseYMD, weekOffset = 0) {
+      const [y, m, d] = baseYMD.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      const dayOfWeek = dt.getUTCDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
+      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const mondayYMD = addDaysToYMD(baseYMD, diffToMonday + weekOffset * 7);
+
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        days.push(addDaysToYMD(mondayYMD, i));
+      }
+      return days;
+    }
+
+    /**
+     * Calculates sleep duration in minutes between 'HH:MM' bedtime and 'HH:MM' wakeTime.
+     * Handles overnight rollover (e.g., 23:30 to 07:30 = 480 mins / 8h 0m).
+     */
+    function calculateSleepMinutes(bedTime, wakeTime) {
+      if (!bedTime || !wakeTime || !bedTime.includes(':') || !wakeTime.includes(':')) {
+        return null;
+      }
+      const [bh, bm] = bedTime.split(':').map(Number);
+      const [wh, wm] = wakeTime.split(':').map(Number);
+      if (isNaN(bh) || isNaN(bm) || isNaN(wh) || isNaN(wm)) return null;
+
+      const bedTotal = bh * 60 + bm;
+      const wakeTotal = wh * 60 + wm;
+      let diff = wakeTotal - bedTotal;
+      if (diff <= 0) {
+        diff += 24 * 60; // Rolled past midnight
+      }
+      return diff;
+    }
+
+    function formatMinutesToHoursText(totalMinutes) {
+      if (totalMinutes === null || totalMinutes === undefined || isNaN(totalMinutes)) return '—';
+      const rounded = Math.round(totalMinutes);
+      const h = Math.floor(rounded / 60);
+      const m = rounded % 60;
+      return `${h}h ${m}m`;
+    }
+
+    // =========================================================
+    // GENTLE WEB AUDIO CONFIRMATION CHIME
+    // =========================================================
+    function playGentleSaveChime() {
+      if (!appState.profile.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        // Warm, subtle two-note acoustic chime (F4 -> A4 -> C5 soft harmonic)
+        const notes = [349.23, 440.00, 523.25];
+        notes.forEach((freq, index) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + index * 0.085);
+
+          gain.gain.setValueAtTime(0.0001, now + index * 0.085);
+          gain.gain.exponentialRampToValueAtTime(0.055, now + index * 0.085 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.085 + 0.65);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now + index * 0.085);
+          osc.stop(now + index * 0.085 + 0.7);
+        });
+      } catch (e) {
+        // Ignore audio errors if blocked by browser policy
+      }
+    }
+
+    /**
+     * Triggers button color change, feedback text, chime, and restores appearance.
+     */
+    function triggerSaveConfirmation(buttonId, textSpanId, originalLabel, feedbackId) {
+      playGentleSaveChime();
+
+      const btn = document.getElementById(buttonId);
+      const txt = document.getElementById(textSpanId);
+      const fb = document.getElementById(feedbackId);
+
+      if (btn) btn.classList.add('is-saved');
+      if (txt) txt.textContent = 'Saved!';
+      if (fb) fb.classList.remove('opacity-0');
+
+      setTimeout(() => {
+        if (btn) btn.classList.remove('is-saved');
+        if (txt) txt.textContent = originalLabel;
+        if (fb) fb.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    // =========================================================
+    // THEME ENGINE
+    // =========================================================
+    function applyTheme(themeId) {
+      const root = document.documentElement;
+      if (themeId === 'custom') {
+        const c = appState.theme.custom;
+        const isDark = c.mode === 'dark';
+        root.setAttribute('data-dark', isDark ? 'true' : 'false');
+
+        const bg = c.bg || (isDark ? '#111827' : '#F5F4EF');
+        const accent = c.accent || '#3B6E6C';
+
+        root.style.setProperty('--bg-primary', bg);
+        root.style.setProperty('--bg-surface', isDark ? shadeColor(bg, 10) : '#FFFFFF');
+        root.style.setProperty('--bg-surface-alt', isDark ? shadeColor(bg, 18) : shadeColor(bg, -5));
+        root.style.setProperty('--text-primary', isDark ? '#F1F5F9' : '#222624');
+        root.style.setProperty('--text-muted', isDark ? '#9CA3AF' : '#5B635E');
+        root.style.setProperty('--accent', accent);
+        root.style.setProperty('--accent-soft', hexToRgba(accent, 0.14));
+        root.style.setProperty('--accent-contrast', getContrastText(accent));
+        root.style.setProperty('--confirm-bg', isDark ? '#D98A6C' : '#B86B4B');
+        root.style.setProperty('--confirm-text', '#FFFFFF');
+        root.style.setProperty('--border-subtle', isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)');
+        root.style.setProperty('--shadow-soft', isDark ? '0 6px 24px -2px rgba(0,0,0,0.35)' : '0 4px 20px -2px rgba(0,0,0,0.05)');
+        root.style.setProperty('--banner-overlay', `linear-gradient(120deg, ${hexToRgba(bg, 0.93)} 0%, ${hexToRgba(bg, 0.80)} 55%, ${hexToRgba(bg, 0.55)} 100%)`);
+      } else {
+        const preset = THEMES[themeId] || THEMES.forest_quiet;
+        root.setAttribute('data-dark', preset.isDark ? 'true' : 'false');
+        Object.entries(preset.vars).forEach(([k, v]) => {
+          root.style.setProperty(k, v);
+        });
+      }
+      renderThemeSwatches();
+      if (currentView === 'weekly') {
+        renderWeeklyView();
+      }
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const bigint = parseInt(clean, 16);
+      const r = (bigint >> 16) & 255;
+      const g = (bigint >> 8) & 255;
+      const b = bigint & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function shadeColor(hex, percent) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      let r = (num >> 16) + Math.round(2.55 * percent);
+      let g = ((num >> 8) & 0x00FF) + Math.round(2.55 * percent);
+      let b = (num & 0x0000FF) + Math.round(2.55 * percent);
+      r = Math.max(0, Math.min(255, r));
+      g = Math.max(0, Math.min(255, g));
+      b = Math.max(0, Math.min(255, b));
+      return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+    }
+
+    function getContrastText(hex) {
+      const clean = hex.replace('#', '');
+      const r = parseInt(clean.substr(0, 2), 16);
+      const g = parseInt(clean.substr(2, 2), 16);
+      const b = parseInt(clean.substr(4, 2), 16);
+      const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+      return yiq >= 145 ? '#18201C' : '#FFFFFF';
+    }
+
+    function selectPresetTheme(themeId) {
+      appState.theme.activeId = themeId;
+      saveState();
+      applyTheme(themeId);
+    }
+
+    function activateCustomTheme() {
+      const accent = document.getElementById('custom-accent-picker').value;
+      const bg = document.getElementById('custom-bg-picker').value;
+      const mode = document.getElementById('custom-mode-select').value;
+      appState.theme.activeId = 'custom';
+      appState.theme.custom = { accent, bg, mode };
+      saveState();
+      applyTheme('custom');
+      playGentleSaveChime();
+    }
+
+    // =========================================================
+    // NAVIGATION
+    // =========================================================
+    function navigateTo(viewName) {
+      currentView = viewName;
+      const views = ['dashboard', 'log', 'weekly', 'goals', 'settings'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) {
+          if (v === viewName) {
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+
+      // Update active navigation button styles
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const target = btn.getAttribute('data-nav');
+        if (target === viewName) {
+          btn.classList.add('bg-accent', 'text-accentContrast', 'shadow-sm');
+          btn.classList.remove('text-inkMuted', 'hover:text-ink', 'hover:bg-accentSoft');
+        } else {
+          btn.classList.remove('bg-accent', 'text-accentContrast', 'shadow-sm');
+          btn.classList.add('text-inkMuted', 'hover:text-ink', 'hover:bg-accentSoft');
+        }
+      });
+
+      // Refresh view data on entry
+      if (viewName === 'dashboard') renderDashboard();
+      if (viewName === 'log') {
+        const dateInput = document.getElementById('log-date-input');
+        if (!dateInput.value) {
+          dateInput.value = getTodayDateStringInTZ();
+        }
+        loadEntryIntoLogForm(dateInput.value);
+      }
+      if (viewName === 'weekly') renderWeeklyView();
+      if (viewName === 'goals') renderGoalsView();
+      if (viewName === 'settings') renderSettingsView();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openTodayLog() {
+      const today = getTodayDateStringInTZ();
+      document.getElementById('log-date-input').value = today;
+      navigateTo('log');
+    }
+
+    function openSpecificDateLog(ymd) {
+      document.getElementById('log-date-input').value = ymd;
+      navigateTo('log');
+    }
+
+    // =========================================================
+    // 1. DASHBOARD RENDERING
+    // =========================================================
+    function renderDashboard() {
+      const todayYMD = getTodayDateStringInTZ();
+      const tz = getValidTimeZone();
+
+      // Date display in user's selected timezone
+      const formattedToday = formatCalendarDate(todayYMD, {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      });
+      document.getElementById('dash-date-display').textContent = `${formattedToday} (${tz.replace('_', ' ')})`;
+
+      // Greeting based on time of day & optional name
+      const hour = getCurrentHourInTZ();
+      let timeGreeting = 'Good evening';
+      if (hour >= 5 && hour < 12) timeGreeting = 'Good morning';
+      else if (hour >= 12 && hour < 17) timeGreeting = 'Good afternoon';
+
+      const userName = (appState.profile.name || '').trim();
+      const greetingEl = document.getElementById('dash-greeting');
+      if (userName) {
+        greetingEl.textContent = `${timeGreeting}, ${userName}`;
+      } else {
+        greetingEl.textContent = `${timeGreeting} — Welcome back`;
+      }
+
+      // Current Week Range & Stats
+      const weekDates = getWeekDatesMonToSun(todayYMD, 0);
+      const rangeStart = formatCalendarDate(weekDates[0], { month: 'short', day: 'numeric' });
+      const rangeEnd = formatCalendarDate(weekDates[6], { month: 'short', day: 'numeric', year: 'numeric' });
+      document.getElementById('dash-week-range').textContent = `Monday, ${rangeStart} – Sunday, ${rangeEnd}`;
+
+      const weekEntries = weekDates
+        .map(d => appState.entries[d])
+        .filter(Boolean);
+
+      const statsContainer = document.getElementById('dash-stats-container');
+
+      if (weekEntries.length === 0) {
+        // Encouraging empty state (no fake numbers!)
+        statsContainer.innerHTML = `
+          <div class="card-journal p-7 sm:p-8 rounded-3xl text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-accentSoft text-accent mx-auto flex items-center justify-center">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </div>
+            <h3 class="text-2xl font-bold text-ink">No nights recorded yet this week</h3>
+            <p class="text-sm text-inkMuted max-w-md mx-auto leading-relaxed">
+              Your weekly sleep duration, mood average, and recorded nights will appear here gently as soon as you log your first entry.
+            </p>
+            <div class="pt-2">
+              <button type="button" onclick="openTodayLog()" class="px-5 py-2.5 rounded-2xl text-sm font-semibold bg-accent text-accentContrast shadow-sm hover:brightness-105 transition">
+                Record Today's Sleep
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        // Compute real averages from logged entries
+        const totalSleepMins = weekEntries.reduce((sum, e) => sum + (e.durationMinutes || 0), 0);
+        const avgSleepMins = totalSleepMins / weekEntries.length;
+
+        const avgMood = weekEntries.reduce((sum, e) => sum + Number(e.mood || 3), 0) / weekEntries.length;
+        const moodLabel = getRatingText('mood', Math.round(avgMood));
+
+        statsContainer.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="card-journal p-6 rounded-3xl space-y-1.5">
+              <span class="text-xs font-semibold uppercase tracking-wider text-inkMuted">Average Sleep Duration</span>
+              <div class="font-editorial text-3xl sm:text-4xl font-bold text-ink">${formatMinutesToHoursText(avgSleepMins)}</div>
+              <p class="text-xs text-inkMuted">Across ${weekEntries.length} recorded ${weekEntries.length === 1 ? 'night' : 'nights'}</p>
+            </div>
+
+            <div class="card-journal p-6 rounded-3xl space-y-1.5">
+              <span class="text-xs font-semibold uppercase tracking-wider text-inkMuted">Average Daily Mood</span>
+              <div class="font-editorial text-3xl sm:text-4xl font-bold text-ink">${avgMood.toFixed(1)} <span class="text-lg font-sans font-normal text-inkMuted">/ 5</span></div>
+              <p class="text-xs text-accent font-medium">Generally ${moodLabel.toLowerCase()}</p>
+            </div>
+
+            <div class="card-journal p-6 rounded-3xl space-y-1.5">
+              <span class="text-xs font-semibold uppercase tracking-wider text-inkMuted">Nights Recorded</span>
+              <div class="font-editorial text-3xl sm:text-4xl font-bold text-ink">${weekEntries.length} <span class="text-lg font-sans font-normal text-inkMuted">of 7 nights</span></div>
+              <p class="text-xs text-inkMuted">Every reflection counts</p>
+            </div>
+          </div>
+        `;
+      }
+
+      // Recent Entries Preview
+      const allDatesSorted = Object.keys(appState.entries).sort((a, b) => b.localeCompare(a));
+      const recentWrapper = document.getElementById('dash-recent-wrapper');
+      const recentList = document.getElementById('dash-recent-list');
+
+      if (allDatesSorted.length > 0) {
+        recentWrapper.classList.remove('hidden');
+        const topThree = allDatesSorted.slice(0, 3);
+        recentList.innerHTML = topThree.map(ymd => {
+          const entry = appState.entries[ymd];
+          const dateLabel = formatCalendarDate(ymd, { weekday: 'short', month: 'short', day: 'numeric' });
+          const durText = formatMinutesToHoursText(entry.durationMinutes);
+          const moodText = getRatingText('mood', entry.mood);
+          const noteSnippet = entry.notes ? escapeHtml(entry.notes) : 'No written note for this night.';
+
+          return `
+            <button type="button" onclick="openSpecificDateLog('${ymd}')" class="card-journal p-4 rounded-2xl text-left hover:border-accent transition flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-xs font-bold text-accent">${dateLabel}</span>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-accentSoft text-ink">${durText}</span>
+              </div>
+              <p class="text-xs text-ink line-clamp-2 leading-relaxed">${noteSnippet}</p>
+              <div class="text-[11px] text-inkMuted pt-1 border-t border-borderSubtle w-full flex justify-between">
+                <span>${entry.bedTime} &rarr; ${entry.wakeTime}</span>
+                <span>Mood: ${moodText}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      } else {
+        recentWrapper.classList.add('hidden');
+      }
+
+      // Gentle Reminder Card
+      const reminderEl = document.getElementById('dash-gentle-reminder-text');
+      const goalText = (appState.goal.current || '').trim();
+      if (goalText) {
+        reminderEl.textContent = goalText;
+      } else {
+        reminderEl.textContent = "Whenever you're ready, you can set a gentle intention for your rest this week in Reflection & Goals.";
+      }
+    }
+
+    // =========================================================
+    // 2. DAILY SLEEP LOG LOGIC
+    // =========================================================
+    function initDailyLogControls() {
+      const dateInput = document.getElementById('log-date-input');
+      dateInput.value = getTodayDateStringInTZ();
+
+      dateInput.addEventListener('change', (e) => {
+        if (e.target.value) {
+          loadEntryIntoLogForm(e.target.value);
+        }
+      });
+
+      const bedInput = document.getElementById('log-bed-time');
+      const wakeInput = document.getElementById('log-wake-time');
+      bedInput.addEventListener('input', updateLiveDurationBadge);
+      wakeInput.addEventListener('input', updateLiveDurationBadge);
+
+      renderRatingScales();
+      updateLiveDurationBadge();
+
+      document.getElementById('daily-log-form').addEventListener('submit', handleSaveDailyLog);
+    }
+
+    function setLogDateToToday() {
+      const today = getTodayDateStringInTZ();
+      document.getElementById('log-date-input').value = today;
+      loadEntryIntoLogForm(today);
+    }
+
+    function renderRatingScales() {
+      ['mood', 'stress', 'energy'].forEach(category => {
+        const container = document.getElementById(`${category}-scale-container`);
+        const items = RATING_SCALES[category];
+        const selectedVal = currentRatings[category];
+
+        container.innerHTML = items.map(item => {
+          const isSelected = item.value === selectedVal;
+          return `
+            <button
+              type="button"
+              onclick="selectRating('${category}', ${item.value})"
+              aria-pressed="${isSelected}"
+              class="rating-pill ${isSelected ? 'selected' : ''} px-3 py-2.5 rounded-2xl text-left flex flex-col justify-between gap-0.5"
+            >
+              <span class="text-xs font-bold opacity-80">${item.value}</span>
+              <span class="text-xs font-medium leading-tight">${item.label}</span>
+            </button>
+          `;
+        }).join('');
+
+        const labelObj = items.find(i => i.value === selectedVal);
+        document.getElementById(`${category}-selected-text`).textContent = `${selectedVal} — ${labelObj ? labelObj.label : ''}`;
+      });
+    }
+
+    function selectRating(category, value) {
+      currentRatings[category] = value;
+      renderRatingScales();
+    }
+
+    function getRatingText(category, value) {
+      const item = RATING_SCALES[category].find(i => i.value === Number(value));
+      return item ? item.label : '';
+    }
+
+    function updateLiveDurationBadge() {
+      const bed = document.getElementById('log-bed-time').value;
+      const wake = document.getElementById('log-wake-time').value;
+      const mins = calculateSleepMinutes(bed, wake);
+      document.getElementById('live-duration-display').textContent = formatMinutesToHoursText(mins);
+    }
+
+    function loadEntryIntoLogForm(ymd) {
+      const existing = appState.entries[ymd];
+      const banner = document.getElementById('log-status-banner');
+      const statusText = document.getElementById('log-status-text');
+      const errEl = document.getElementById('log-error-msg');
+      errEl.classList.add('hidden');
+
+      if (existing) {
+        document.getElementById('log-phone-time').value = existing.phoneAwayTime || '';
+        document.getElementById('log-bed-time').value = existing.bedTime || '23:00';
+        document.getElementById('log-wake-time').value = existing.wakeTime || '07:00';
+        document.getElementById('log-notes').value = existing.notes || '';
+        currentRatings = {
+          mood: Number(existing.mood) || 3,
+          stress: Number(existing.stress) || 2,
+          energy: Number(existing.energy) || 3
+        };
+        banner.classList.remove('hidden');
+        statusText.textContent = `Viewing saved entry for ${formatCalendarDate(ymd, { weekday: 'long', month: 'short', day: 'numeric' })}.`;
+      } else {
+        document.getElementById('log-phone-time').value = '';
+        document.getElementById('log-bed-time').value = '23:00';
+        document.getElementById('log-wake-time').value = '07:00';
+        document.getElementById('log-notes').value = '';
+        currentRatings = { mood: 3, stress: 2, energy: 3 };
+        banner.classList.add('hidden');
+      }
+
+      renderRatingScales();
+      updateLiveDurationBadge();
+    }
+
+    function handleSaveDailyLog(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('log-error-msg');
+      errEl.classList.add('hidden');
+
+      const dateYMD = document.getElementById('log-date-input').value;
+      const phoneAwayTime = document.getElementById('log-phone-time').value;
+      const bedTime = document.getElementById('log-bed-time').value;
+      const wakeTime = document.getElementById('log-wake-time').value;
+      const notes = document.getElementById('log-notes').value.trim();
+
+      if (!dateYMD) {
+        errEl.textContent = 'Please select a valid calendar date for this entry.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (!bedTime || !wakeTime) {
+        errEl.textContent = 'Please enter both your bedtime and wake-up time so sleep duration can be calculated.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const durationMinutes = calculateSleepMinutes(bedTime, wakeTime);
+
+      // Upsert entry keyed cleanly by YYYY-MM-DD (prevents duplicates!)
+      appState.entries[dateYMD] = {
+        date: dateYMD,
+        timeZoneAtSave: getValidTimeZone(),
+        phoneAwayTime,
+        bedTime,
+        wakeTime,
+        durationMinutes,
+        mood: currentRatings.mood,
+        stress: currentRatings.stress,
+        energy: currentRatings.energy,
+        notes,
+        updatedAt: new Date().toISOString()
+      };
+
+      saveState();
+
+      // Update status banner & dashboard immediately
+      const banner = document.getElementById('log-status-banner');
+      const statusText = document.getElementById('log-status-text');
+      banner.classList.remove('hidden');
+      statusText.textContent = `Saved entry for ${formatCalendarDate(dateYMD, { weekday: 'long', month: 'short', day: 'numeric' })}.`;
+
+      renderDashboard();
+      triggerSaveConfirmation('btn-save-log', 'btn-save-log-text', 'Save Entry', 'log-save-feedback');
+    }
+
+    // =========================================================
+    // 3. WEEKLY REVIEW & CHART LOGIC
+    // =========================================================
+    function shiftReviewWeek(delta) {
+      reviewWeekOffset += delta;
+      renderWeeklyView();
+    }
+
+    function renderWeeklyView() {
+      const todayYMD = getTodayDateStringInTZ();
+      const weekDates = getWeekDatesMonToSun(todayYMD, reviewWeekOffset);
+      const weekStartYMD = weekDates[0];
+
+      const startFmt = formatCalendarDate(weekDates[0], { month: 'short', day: 'numeric' });
+      const endFmt = formatCalendarDate(weekDates[6], { month: 'short', day: 'numeric', year: 'numeric' });
+      document.getElementById('weekly-range-label').textContent = `${startFmt} – ${endFmt}`;
+
+      const relEl = document.getElementById('weekly-relative-label');
+      if (reviewWeekOffset === 0) relEl.textContent = 'Current Week';
+      else if (reviewWeekOffset === -1) relEl.textContent = 'Last Week';
+      else if (reviewWeekOffset === 1) relEl.textContent = 'Next Week';
+      else if (reviewWeekOffset < 0) relEl.textContent = `${Math.abs(reviewWeekOffset)} Weeks Ago`;
+      else relEl.textContent = `In ${reviewWeekOffset} Weeks`;
+
+      // Render 7-Day Responsive SVG Bar Chart
+      renderSevenDayBarChart(weekDates, todayYMD);
+
+      // Compute Weekly Statistics (strictly from logged entries; missing days ignored)
+      const loggedEntries = weekDates.map(d => appState.entries[d]).filter(Boolean);
+      const statsGrid = document.getElementById('weekly-stats-grid');
+
+      if (loggedEntries.length === 0) {
+        statsGrid.innerHTML = `
+          <div class="col-span-full card-soft p-5 rounded-2xl text-center text-sm text-inkMuted">
+            No entries recorded during this week yet. Missing days are never counted as zero.
+          </div>
+        `;
+      } else {
+        const avgSleepMins = loggedEntries.reduce((s, e) => s + (e.durationMinutes || 0), 0) / loggedEntries.length;
+        const avgMood = loggedEntries.reduce((s, e) => s + Number(e.mood), 0) / loggedEntries.length;
+        const avgStress = loggedEntries.reduce((s, e) => s + Number(e.stress), 0) / loggedEntries.length;
+        const avgEnergy = loggedEntries.reduce((s, e) => s + Number(e.energy), 0) / loggedEntries.length;
+
+        statsGrid.innerHTML = `
+          <div class="card-journal p-4 rounded-2xl">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted block">Avg Sleep</span>
+            <span class="font-editorial text-2xl font-bold text-ink mt-1 block">${formatMinutesToHoursText(avgSleepMins)}</span>
+          </div>
+          <div class="card-journal p-4 rounded-2xl">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted block">Avg Mood</span>
+            <span class="font-editorial text-2xl font-bold text-ink mt-1 block">${avgMood.toFixed(1)} <span class="text-xs font-sans font-normal text-inkMuted">/ 5</span></span>
+          </div>
+          <div class="card-journal p-4 rounded-2xl">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted block">Avg Stress</span>
+            <span class="font-editorial text-2xl font-bold text-ink mt-1 block">${avgStress.toFixed(1)} <span class="text-xs font-sans font-normal text-inkMuted">/ 5</span></span>
+          </div>
+          <div class="card-journal p-4 rounded-2xl">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted block">Avg Energy</span>
+            <span class="font-editorial text-2xl font-bold text-ink mt-1 block">${avgEnergy.toFixed(1)} <span class="text-xs font-sans font-normal text-inkMuted">/ 5</span></span>
+          </div>
+          <div class="card-journal p-4 rounded-2xl col-span-2 sm:col-span-1">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted block">Completed</span>
+            <span class="font-editorial text-2xl font-bold text-ink mt-1 block">${loggedEntries.length} <span class="text-xs font-sans font-normal text-inkMuted">/ 7 days</span></span>
+          </div>
+        `;
+      }
+
+      // Load saved weekly reflection for this weekStartYMD
+      const refData = appState.weeklyReflections[weekStartYMD] || {};
+      document.getElementById('ref-q1').value = refData.q1 || '';
+      document.getElementById('ref-q2').value = refData.q2 || '';
+      document.getElementById('ref-q3').value = refData.q3 || '';
+      document.getElementById('ref-q4').value = refData.q4 || '';
+      document.getElementById('ref-q5').value = refData.q5 || '';
+    }
+
+    function renderSevenDayBarChart(weekDates, todayYMD) {
+      const container = document.getElementById('weekly-chart-container');
+      const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+      // Determine Y-axis scale max (at least 10 hours, or higher if user slept > 10h)
+      let maxHours = 10;
+      weekDates.forEach(d => {
+        const entry = appState.entries[d];
+        if (entry && entry.durationMinutes) {
+          const hrs = entry.durationMinutes / 60;
+          if (hrs > maxHours) maxHours = Math.ceil(hrs);
+        }
+      });
+
+      const svgW = 700;
+      const svgH = 240;
+      const padLeft = 42;
+      const padRight = 20;
+      const padTop = 26;
+      const padBottom = 46;
+      const chartW = svgW - padLeft - padRight;
+      const chartH = svgH - padTop - padBottom;
+
+      // Grid lines (0h, 4h, 8h, maxHours)
+      const gridValues = [0, 4, 8, maxHours].filter((v, idx, arr) => arr.indexOf(v) === idx && v <= maxHours);
+      const gridLinesSVG = gridValues.map(val => {
+        const y = padTop + chartH - (val / maxHours) * chartH;
+        return `
+          <line x1="${padLeft}" y1="${y}" x2="${svgW - padRight}" y2="${y}" stroke="var(--border-subtle)" stroke-width="1" stroke-dasharray="${val === 0 ? 'none' : '4 4'}" />
+          <text x="${padLeft - 8}" y="${y + 4}" text-anchor="end" fill="var(--text-muted)" font-size="11" font-family="Plus Jakarta Sans, sans-serif">${val}h</text>
+        `;
+      }).join('');
+
+      const slotW = chartW / 7;
+      const barW = Math.min(48, slotW * 0.56);
+
+      const barsSVG = weekDates.map((ymd, idx) => {
+        const entry = appState.entries[ymd];
+        const centerX = padLeft + idx * slotW + slotW / 2;
+        const barX = centerX - barW / 2;
+        const isToday = ymd === todayYMD;
+        const shortDayNum = ymd.split('-')[2];
+
+        let barContent = '';
+        if (entry && entry.durationMinutes != null) {
+          const hours = entry.durationMinutes / 60;
+          const barH = Math.max(4, (hours / maxHours) * chartH);
+          const barY = padTop + chartH - barH;
+          const labelTxt = `${hours.toFixed(1)}h`;
+
+          barContent = `
+            <g class="cursor-pointer" onclick="openSpecificDateLog('${ymd}')">
+              <title>${dayNames[idx]} (${ymd}): ${formatMinutesToHoursText(entry.durationMinutes)} slept — Click to edit</title>
+              <rect x="${barX}" y="${barY}" width="${barW}" height="${barH}" rx="10" fill="var(--accent)" />
+              <text x="${centerX}" y="${barY - 7}" text-anchor="middle" fill="var(--text-primary)" font-size="11.5" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">${labelTxt}</text>
+            </g>
+          `;
+        } else {
+          // Unlogged placeholder slot (clearly distinct from 0h)
+          const emptyH = chartH * 0.35;
+          const emptyY = padTop + chartH - emptyH;
+          barContent = `
+            <g class="cursor-pointer" onclick="openSpecificDateLog('${ymd}')">
+              <title>${dayNames[idx]} (${ymd}): No entry yet — Click to add</title>
+              <rect x="${barX}" y="${emptyY}" width="${barW}" height="${emptyH}" rx="10" fill="transparent" stroke="var(--border-subtle)" stroke-width="1.5" stroke-dasharray="4 4" />
+              <text x="${centerX}" y="${emptyY + emptyH / 2 + 4}" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-family="Plus Jakarta Sans, sans-serif">—</text>
+            </g>
+          `;
+        }
+
+        return `
+          ${barContent}
+          <text x="${centerX}" y="${padTop + chartH + 20}" text-anchor="middle" fill="${isToday ? 'var(--accent)' : 'var(--text-primary)'}" font-size="12" font-weight="${isToday ? '700' : '500'}" font-family="Plus Jakarta Sans, sans-serif">${dayNames[idx]}</text>
+          <text x="${centerX}" y="${padTop + chartH + 35}" text-anchor="middle" fill="var(--text-muted)" font-size="10.5" font-family="Plus Jakarta Sans, sans-serif">${shortDayNum}</text>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full h-auto overflow-visible" role="img" aria-label="Seven-day sleep duration bar chart from Monday to Sunday">
+          ${gridLinesSVG}
+          ${barsSVG}
+        </svg>
+      `;
+    }
+
+    function initWeeklyReflectionForm() {
+      document.getElementById('weekly-reflection-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const todayYMD = getTodayDateStringInTZ();
+        const weekDates = getWeekDatesMonToSun(todayYMD, reviewWeekOffset);
+        const weekStartYMD = weekDates[0];
+
+        appState.weeklyReflections[weekStartYMD] = {
+          weekStart: weekStartYMD,
+          q1: document.getElementById('ref-q1').value.trim(),
+          q2: document.getElementById('ref-q2').value.trim(),
+          q3: document.getElementById('ref-q3').value.trim(),
+          q4: document.getElementById('ref-q4').value.trim(),
+          q5: document.getElementById('ref-q5').value.trim(),
+          updatedAt: new Date().toISOString()
+        };
+
+        saveState();
+        triggerSaveConfirmation('btn-save-reflection', 'btn-save-reflection-text', 'Save Weekly Reflection', 'ref-save-feedback');
+      });
+    }
+
+    // =========================================================
+    // 4. REFLECTION & GOALS LOGIC
+    // =========================================================
+    function renderGoalsView() {
+      document.getElementById('goal-input').value = appState.goal.current || '';
+      renderGoalHistory();
+    }
+
+    function applyGoalSuggestion(suggestionText) {
+      const input = document.getElementById('goal-input');
+      input.value = suggestionText;
+      input.focus();
+    }
+
+    function clearCurrentGoal() {
+      appState.goal.current = '';
+      appState.goal.updatedAt = new Date().toISOString();
+      document.getElementById('goal-input').value = '';
+      saveState();
+      renderDashboard();
+    }
+
+    function renderGoalHistory() {
+      const container = document.getElementById('goal-history-list');
+      const history = appState.goal.history || [];
+
+      if (history.length === 0) {
+        container.innerHTML = `
+          <p class="text-sm text-inkMuted italic py-2">
+            Your saved intentions will gently collect here as you set them over time.
+          </p>
+        `;
+        return;
+      }
+
+      container.innerHTML = history.map((item, index) => `
+        <div class="card-soft p-4 rounded-2xl flex items-start justify-between gap-3">
+          <div>
+            <p class="text-sm text-ink leading-relaxed">${escapeHtml(item.text)}</p>
+            <span class="text-[11px] text-inkMuted mt-1 block">Set on ${escapeHtml(item.dateLabel)}</span>
+          </div>
+          <button type="button" onclick="reusePastGoal(${index})" class="text-xs font-medium text-accent hover:underline shrink-0">
+            Use again
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function reusePastGoal(index) {
+      const item = appState.goal.history[index];
+      if (!item) return;
+      document.getElementById('goal-input').value = item.text;
+    }
+
+    function initGoalForm() {
+      document.getElementById('goal-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = document.getElementById('goal-input').value.trim();
+        const todayYMD = getTodayDateStringInTZ();
+        const dateLabel = formatCalendarDate(todayYMD, { month: 'short', day: 'numeric', year: 'numeric' });
+
+        appState.goal.current = text;
+        appState.goal.updatedAt = new Date().toISOString();
+
+        if (text) {
+          // Add to history if not identical to most recent entry
+          const history = appState.goal.history || [];
+          if (history.length === 0 || history[0].text !== text) {
+            history.unshift({ text, dateLabel });
+            appState.goal.history = history.slice(0, 15);
+          }
+        }
+
+        saveState();
+        renderGoalHistory();
+        renderDashboard();
+        triggerSaveConfirmation('btn-save-goal', 'btn-save-goal-text', 'Save Intention', 'goal-save-feedback');
+      });
+    }
+
+    // =========================================================
+    // 5. SETTINGS & PERSONALISATION LOGIC
+    // =========================================================
+    function initSettingsControls() {
+      const tzSelect = document.getElementById('set-timezone');
+      const detected = getDetectedTimeZone();
+      const zones = Array.from(new Set([detected, ...TIME_ZONES])).sort();
+
+      tzSelect.innerHTML = zones.map(z => `<option value="${z}">${z}</option>`).join('');
+
+      document.getElementById('custom-accent-picker').addEventListener('input', (e) => {
+        document.getElementById('custom-accent-hex').textContent = e.target.value.toUpperCase();
+      });
+
+      document.getElementById('custom-bg-picker').addEventListener('input', (e) => {
+        document.getElementById('custom-bg-hex').textContent = e.target.value.toUpperCase();
+      });
+
+      document.getElementById('profile-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        appState.profile.name = document.getElementById('set-name').value.trim();
+        appState.profile.age = document.getElementById('set-age').value.trim();
+        appState.profile.timeZone = document.getElementById('set-timezone').value;
+        appState.profile.soundEnabled = document.getElementById('set-sound-enabled').checked;
+
+        saveState();
+        renderDashboard();
+        playGentleSaveChime();
+
+        const fb = document.getElementById('profile-save-feedback');
+        fb.classList.remove('opacity-0');
+        setTimeout(() => fb.classList.add('opacity-0'), 2200);
+      });
+    }
+
+    function renderSettingsView() {
+      document.getElementById('set-name').value = appState.profile.name || '';
+      document.getElementById('set-age').value = appState.profile.age || '';
+      document.getElementById('set-timezone').value = getValidTimeZone();
+      document.getElementById('set-sound-enabled').checked = appState.profile.soundEnabled !== false;
+
+      // Sync custom theme inputs
+      const custom = appState.theme.custom;
+      document.getElementById('custom-accent-picker').value = custom.accent;
+      document.getElementById('custom-accent-hex').textContent = custom.accent.toUpperCase();
+      document.getElementById('custom-bg-picker').value = custom.bg;
+      document.getElementById('custom-bg-hex').textContent = custom.bg.toUpperCase();
+      document.getElementById('custom-mode-select').value = custom.mode;
+
+      renderThemeSwatches();
+      cancelDeleteConfirmation();
+    }
+
+    function renderThemeSwatches() {
+      const grid = document.getElementById('theme-swatches-grid');
+      if (!grid) return;
+      const activeId = appState.theme.activeId;
+
+      grid.innerHTML = Object.values(THEMES).map(t => {
+        const isActive = activeId === t.id;
+        return `
+          <button
+            type="button"
+            onclick="selectPresetTheme('${t.id}')"
+            aria-pressed="${isActive}"
+            class="p-4 rounded-2xl border text-left transition flex items-center justify-between gap-3 ${isActive ? 'border-accent ring-2 ring-accent/25 bg-accentSoft' : 'border-borderSubtle bg-surface hover:border-accent'}"
+          >
+            <div>
+              <span class="text-sm font-bold text-ink block">${t.name}</span>
+              <span class="text-[11px] text-inkMuted block mt-0.5">${t.subtitle}</span>
+            </div>
+            <div class="flex items-center -space-x-1.5 shrink-0">
+              <span class="w-6 h-6 rounded-full border border-black/15" style="background-color: ${t.vars['--bg-primary']}"></span>
+              <span class="w-6 h-6 rounded-full border border-black/15" style="background-color: ${t.vars['--accent']}"></span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // Export JSON Backup
+    function exportDataAsJSON() {
+      const exportPayload = {
+        app: 'Night Notes',
+        exportedAt: new Date().toISOString(),
+        data: appState
+      };
+      const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const today = getTodayDateStringInTZ();
+      a.href = url;
+      a.download = `night-notes-backup-${today}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Two-Step Delete All Data
+    function showDeleteConfirmation() {
+      document.getElementById('btn-delete-step1').classList.add('hidden');
+      document.getElementById('delete-step2-box').classList.remove('hidden');
+    }
+
+    function cancelDeleteConfirmation() {
+      document.getElementById('btn-delete-step1').classList.remove('hidden');
+      document.getElementById('delete-step2-box').classList.add('hidden');
+    }
+
+    function executeDeleteAllData() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = getDefaultState();
+      saveState();
+      applyTheme('forest_quiet');
+      renderSettingsView();
+      renderDashboard();
+      navigateTo('dashboard');
+    }
+
+    // Utility: HTML Escaping
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // =========================================================
+    // BOOTSTRAP APPLICATION
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      applyTheme(appState.theme.activeId);
+      initDailyLogControls();
+      initWeeklyReflectionForm();
+      initGoalForm();
+      initSettingsControls();
+      navigateTo('dashboard');
+    });
+  </script>
+</body>
+</html>
